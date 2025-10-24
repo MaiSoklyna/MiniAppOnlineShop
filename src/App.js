@@ -1,24 +1,32 @@
-import logo from './logo.svg';
+import React, { useEffect, useState } from 'react';
+import { initTelegramApp, tg } from './services/telegram';
+import { CartProvider } from './context/CartContext';
+import Home from './pages/Home';
 import './App.css';
 
 function App() {
+  const [telegramUser, setTelegramUser] = useState(null);
+
+  useEffect(() => {
+    const appData = initTelegramApp();
+    setTelegramUser(appData.user);
+    
+    // Apply Telegram theme colors
+    document.body.style.backgroundColor = tg.themeParams.bg_color || '#ffffff';
+    document.body.style.color = tg.themeParams.text_color || '#000000';
+  }, []);
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <CartProvider>
+      <div className="App">
+        {telegramUser && (
+          <div className="welcome">
+            Welcome, {telegramUser.first_name}!
+          </div>
+        )}
+        <Home />
+      </div>
+    </CartProvider>
   );
 }
 
